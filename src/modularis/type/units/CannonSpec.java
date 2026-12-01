@@ -25,7 +25,8 @@ public class CannonSpec{
     /** Extra range each sight gives, and the most sights can reach together. */
     public static final float sightRange = 0.2f, maxRangeScale = 1.8f;
 
-    public int autoloaders, stabilizers, motors, sights, he, ap, heal, deadBarrels, dryBreeches;
+    public int autoloaders, stabilizers, motors, sights, he, ap, heal, lasers, deadBarrels, dryBreeches;
+    public static final float laserTurnPenalty = 2.5f;
 
     public int ammo(){
         int top = Math.max(he, Math.max(ap, heal));
@@ -62,6 +63,7 @@ public class CannonSpec{
                 case ammoHE -> s.he++;
                 case ammoAP -> s.ap++;
                 case ammoHeal -> s.heal++;
+                case laser -> s.lasers++;
                 case sight -> s.sights++;
                 default -> {}
             }
@@ -93,6 +95,7 @@ public class CannonSpec{
 
         float load = hinge.unlimited ? 0.35f : hinge.weightLimit <= 0f ? 1f : s.weight / hinge.weightLimit;
         s.rotateSpeed = hinge.rotateSpeed * Mathf.clamp(1.35f - load, 0.35f, 1.2f) * (1f + 0.3f * s.motors);
+        if(s.lasers > 0) s.rotateSpeed /= laserTurnPenalty;
         return s;
     }
 
@@ -115,6 +118,28 @@ public class CannonSpec{
 
     public float reload(Line line){
         return CannonCaliber.get(line.caliber).reload * Math.max(0.5f, 1f - 0.2f * autoloaders);
+    }
+
+    public boolean laser(){
+        return lasers > 0;
+    }
+
+    public float chargeTime(Line line){
+        return line.caliber >= 3 ? 5f : line.caliber == 2 ? 3f : 1.5f;
+    }
+
+    public float beamTime(Line line){
+        return Mathf.clamp(5f / Math.max(inaccuracy(line), 0.1f), 1.5f, 10f);
+    }
+
+    public float beamDps(Line line){
+        return damage(line) * 60f / reload(line);
+    }
+
+    public float beamRadius(Line line){
+        int ammo = ammo();
+        float base = 3f + line.caliber * 3f;
+        return ammo == CannonCaliber.ap ? base * 0.45f : ammo == CannonCaliber.he ? base * 2.4f : base;
     }
 
     public float rangeScale(){
@@ -176,8 +201,10 @@ public class CannonSpec{
                 .append(Strings.autoFixed(damage(line), 0)).append("[] dmg, ")
                 .append(CannonCaliber.get(line.caliber).bullets[ammo] instanceof HealShellBulletType h
                     ? "[green]" + Strings.autoFixed(damage(line) * h.healPerDamage, 0) + "[] heal, " : "")
-                .append(Strings.autoFixed(60f / reload(line), 2)).append("/s, +-")
-                .append(Strings.autoFixed(inaccuracy(line), 1)).append(" deg, ")
+                .append(laser()
+                    ? "beam [scarlet]" + Strings.autoFixed(beamDps(line), 0) + "[] dps, charge " + Strings.autoFixed(chargeTime(line), 1)
+                        + "s, lasts " + Strings.autoFixed(beamTime(line), 1) + "s, "
+                    : Strings.autoFixed(60f / reload(line), 2) + "/s, +-" + Strings.autoFixed(inaccuracy(line), 1) + " deg, ")
                 .append(Strings.autoFixed(range(line) / 8f, 0)).append(" tiles\n");
         }
 

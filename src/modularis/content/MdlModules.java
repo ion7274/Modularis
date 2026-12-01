@@ -1241,6 +1241,9 @@ public class MdlModules{
         part(new CannonPart("cannon-ammo-heal1x1", CannonPart.Kind.ammoHeal, 0){{
             localizedName = "Heal Rack"; weight = 0.6f; health = 30f;
         }});
+        part(new CannonPart("radiatio1x2", CannonPart.Kind.laser, 0){{
+            localizedName = "Radiatio"; w = 2; h = 1; weight = 4f; health = 120f; powerUse = 4f; limit = 1;
+        }});
         part(new CannonPart("reincarnatio3x3", CannonPart.Kind.focus, 0){{
             localizedName = ""; description = "the light that was before every world, and will be after the last";
             w = h = 3; weight = 30f; health = 900f; powerUse = 500f / 60f; unstable = true;

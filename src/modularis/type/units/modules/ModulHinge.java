@@ -49,7 +49,7 @@ public class ModulHinge extends ModuleType{
             CannonSpec.Line line = lines.first();
             CannonCaliber caliber = CannonCaliber.get(line.caliber);
 
-            CannonWeapon weapon = new CannonWeapon(placed, this);
+            CannonWeapon weapon = spec.laser() ? laser(spec, line, ammo, placed) : new CannonWeapon(placed, this);
             weapon.drawsCannon = first;
             weapon.x = localX;
             weapon.y = localY;
@@ -73,6 +73,21 @@ public class ModulHinge extends ModuleType{
             out.add(weapon.mountType.get(weapon));
             first = false;
         }
+    }
+
+    private LaserCannonWeapon laser(CannonSpec spec, CannonSpec.Line line, int ammo, PlacedModule placed){
+        LaserCannonWeapon w = new LaserCannonWeapon(placed, this);
+        w.chargeTicks = spec.chargeTime(line) * 60f;
+        w.beamTicks = spec.beamTime(line) * 2 * 60f;
+        w.coolTicks = spec.reload(line);
+        w.dps = spec.beamDps(line);
+        w.burnRadius = spec.beamRadius(line);
+        w.range = spec.range(line);
+        w.heals = ammo == CannonCaliber.heal;
+        float width = 1.2f + line.caliber * 1.1f;
+        w.width = ammo == CannonCaliber.ap ? width * 0.5f : ammo == CannonCaliber.he ? width * 1.7f : width;
+        w.color = Color.valueOf(ammo == CannonCaliber.ap ? "9fd4ff" : ammo == CannonCaliber.he ? "ff7a3d" : ammo == CannonCaliber.heal ? "84f491" : "ff5a5a");
+        return w;
     }
 
     /** One shot per trigger from each muzzle in turn. */

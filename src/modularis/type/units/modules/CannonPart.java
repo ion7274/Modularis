@@ -19,7 +19,8 @@ public class CannonPart extends ModuleType{
         ammoAP,
         ammoHeal,
         sight,
-        focus
+        focus,
+        laser
     }
 
     public final Kind kind;
@@ -87,6 +88,7 @@ public class CannonPart extends ModuleType{
             case sight -> "[lime]+" + Math.round(CannonSpec.sightRange * 100f) + "%[] range each, up to [lime]+"
                 + Math.round((CannonSpec.maxRangeScale - 1f) * 100f) + "%[]";
             case focus -> "";
+            case laser -> "Turns the cannon into a beam. First, it charges, and then the beam hits the target at the point of aim.";
         });
     }
 }

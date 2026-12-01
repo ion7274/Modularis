@@ -64,6 +64,7 @@ public class MdlMod extends Mod{
             CargoInteraction.installInput();
             TowInteraction.installInput();
             ActiveInteraction.installHud();
+            Snowfall.load();
             netClient.addPacketHandler(MapFlow.packet, MapFlow::received);
             Events.run(Trigger.update, MapFlow::watch);
             netServer.addPacketHandler(WorldTally.packet, WorldTally::heard);
